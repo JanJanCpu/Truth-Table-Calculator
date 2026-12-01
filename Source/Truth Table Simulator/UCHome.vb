@@ -214,9 +214,14 @@
     End Sub
 
     Private Sub AppendSymbol(sender As Object, e As EventArgs) Handles btnVariableA.Click, btnVariableB.Click, btnVariableC.Click, btnVariableD.Click, btnNot.Click, btnAnd.Click, btnOr.Click, btnImplication.Click, btnBiconditional.Click, OpenParen.Click, CloseParen.Click
-        Dim button = DirectCast(sender, Button)
-        txtExpression.SelectedText = button.Text.Trim()
+        Dim symbol = DirectCast(sender, Button).Text.Trim()
+        Dim start = txtExpression.SelectionStart
+        Dim length = txtExpression.SelectionLength
         txtExpression.Focus()
+        txtExpression.Select(start, length)
+        If txtExpression.TextLength - length + symbol.Length > txtExpression.MaxLength Then Return
+        txtExpression.SelectedText = symbol
+        txtExpression.Select(start + symbol.Length, 0)
     End Sub
 
     Private Function StatementOperator() As String
@@ -252,6 +257,7 @@
         Dim table = If(project.HasExpression, TruthTableBuilder.Build(project.Expression, project.OutputFormat), Nothing)
         ClearTruthTable()
         txtExpression.Text = project.Expression
+        txtExpression.Select(txtExpression.TextLength, 0)
         rbBinary.Checked = project.OutputFormat = "Binary"
         rbTF.Checked = project.OutputFormat = "TF"
         rbBoth.Checked = project.OutputFormat = "Both"

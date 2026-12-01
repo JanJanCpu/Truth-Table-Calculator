@@ -157,7 +157,7 @@ Module RegressionTests
             .StatementOperator = "Implication", .NegateB = True, .OutputFormat = "Binary"})
 
         Using dashboard As New Simulator()
-            Check(dashboard.Text = "Truth Table Simulator 1.2", "Window title identifies the updated executable")
+            Check(dashboard.Text = "Truth Table Simulator 1.3", "Window title identifies the updated executable")
             Dim home = FindControl(Of UCHome)(dashboard, "UserControlHome1")
             Dim header = FindControl(Of Label)(home, "Label1").Parent
             For Each clientSize In {New Drawing.Size(1353, 690), New Drawing.Size(900, 550)}
@@ -215,6 +215,22 @@ Module RegressionTests
             End Using
             ClickControl(FindControl(Of Button)(home, "ClrBtn"))
             Check(expression.TextLength = 0 AndAlso grid.DataSource Is Nothing AndAlso Not viewExpression.Enabled, "Clear removes the truth table and disables its viewer")
+
+            ClickControl(FindControl(Of Button)(home, "OpenParen"))
+            Check(expression.Text = "(" AndAlso expression.SelectionStart = 1 AndAlso expression.SelectionLength = 0, "First keypad click leaves a caret after the inserted symbol")
+            ClickControl(FindControl(Of Button)(home, "btnVariableA"))
+            ClickControl(FindControl(Of Button)(home, "CloseParen"))
+            Check(expression.Text = "(A)" AndAlso expression.SelectionStart = 3 AndAlso expression.SelectionLength = 0, "Consecutive keypad clicks retain earlier characters")
+            expression.Select(1, 0)
+            ClickControl(FindControl(Of Button)(home, "btnVariableC"))
+            Check(expression.Text = "(CA)" AndAlso expression.SelectionStart = 2 AndAlso expression.SelectionLength = 0, "Keypad inserts at the caret in the middle of an expression")
+            expression.Select(1, 2)
+            ClickControl(FindControl(Of Button)(home, "btnVariableB"))
+            Check(expression.Text = "(B)" AndAlso expression.SelectionStart = 2 AndAlso expression.SelectionLength = 0, "Keypad replaces only the active selection")
+            expression.Text = New String("A"c, expression.MaxLength)
+            expression.Select(expression.TextLength, 0)
+            ClickControl(FindControl(Of Button)(home, "CloseParen"))
+            Check(expression.TextLength = expression.MaxLength AndAlso expression.SelectionLength = 0, "Keypad honors the expression length limit")
 
             ClickControl(FindControl(Of Button)(dashboard, "Databtn"))
             Dim data = FindControl(Of UCdata)(dashboard, "UCdata1")
