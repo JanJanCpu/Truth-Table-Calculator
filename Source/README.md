@@ -21,7 +21,7 @@ Implication groups from the right: `A→B→C` means `A→(B→C)`. Parentheses 
 
 ## Saved data
 
-Save prompts for a project name, stores the expression and sentence settings, and keeps the current work on screen. Open and delete saved entries from My Projects. Saving an opened project updates that entry; Clear All starts a new project without deleting saved files.
+Save prompts for a project name. You can save a truth-table expression, two statements with a chosen logical operator, or both. Projects are saved on this PC under the current Windows user. Use My Projects to reopen or delete them. Saving an opened project updates that entry. Clear All starts a new project without deleting saved files.
 
 Projects are XML files in `%LOCALAPPDATA%\TruthTableSimulator\Projects`. Feedback is saved in `%LOCALAPPDATA%\TruthTableSimulator\Feedback`; it is kept on this computer and is not sent to the developers. A rating is required. Failed writes leave the form contents intact.
 
@@ -34,6 +34,6 @@ msbuild Tests\Tests.vbproj /t:Build /p:Configuration=Release
 & .\Tests\bin\Tests.exe
 ```
 
-The checks exercise the compiled application, including operator truth values and aliases, mixed-expression precedence, malformed input, implicit AND, limits, all output formats, local project updates and failed writes, feedback persistence, and control initialization and project reopening.
+The checks exercise the compiled application, including operator truth values and aliases, mixed-expression precedence, malformed input, implicit AND, limits, all output formats, local project updates and failed writes, feedback persistence, control initialization, reopening both project types, small-window layout, and button behavior.
 
 The application executable is produced at `Truth Table Simulator\bin\Release\Truth Table Simulator.exe`. Keep its `.exe.config` beside it. It requires Windows and .NET Framework 4.7.2 or later.

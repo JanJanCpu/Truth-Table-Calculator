@@ -141,6 +141,7 @@ Module RegressionTests
         Using dashboard As New Simulator()
             Check(dashboard.Controls.Count > 0, "Dashboard and all controls initialize")
         End Using
+        TestStatementProjectsAndButtons(store)
         store.DeleteProject(fileName)
         Check(store.ProjectFiles().Length = 0, "Delete project")
         File.Delete(feedbackPath)
@@ -148,4 +149,86 @@ Module RegressionTests
         Directory.Delete(store.FeedbackDirectory)
         Directory.Delete(root)
     End Sub
+
+    Private Sub TestStatementProjectsAndButtons(store As LocalDataStore)
+        Reject(Sub() store.SaveProject(New ProjectData With {.Name = "Incomplete", .StatementA = "It is raining"}), "Reject incomplete statement-only project")
+        Dim fileName = store.SaveProject(New ProjectData With {
+            .Name = "Statements only", .StatementA = "It is raining", .StatementB = "I take an umbrella",
+            .StatementOperator = "Implication", .NegateB = True, .OutputFormat = "Binary"})
+
+        Using dashboard As New Simulator()
+            dashboard.ClientSize = New Drawing.Size(900, 550)
+            dashboard.PerformLayout()
+            Dim home = FindControl(Of UCHome)(dashboard, "UserControlHome1")
+            Dim projects = FindControl(Of UCmyproject)(dashboard, "UCmyproject1")
+            GetType(UCHome).GetField("store", BindingFlags.NonPublic Or BindingFlags.Instance).SetValue(home, store)
+            GetType(UCmyproject).GetField("store", BindingFlags.NonPublic Or BindingFlags.Instance).SetValue(projects, store)
+            Dim viewport = FindControl(Of Panel)(home, "HomeViewport")
+            Check(viewport.AutoScroll AndAlso viewport.DisplayRectangle.Height > viewport.ClientSize.Height, "Home scrolls in a small window")
+            Check(FitsInWindow(FindControl(Of Button)(home, "btn_save"), dashboard), "Save remains visible in a small window")
+            Check(FitsInWindow(FindControl(Of Button)(home, "btn_clearall"), dashboard), "Clear All remains visible in a small window")
+            Check(FitsInWindow(FindControl(Of Button)(dashboard, "FeedbackButton"), dashboard), "Feedback navigation remains visible in a small window")
+
+            ClickControl(FindControl(Of Button)(dashboard, "MyProjectsbtn"))
+            Dim projectGrid = FindControl(Of DataGridView)(projects, "projectsGrid")
+            Dim row = projectGrid.Rows.Cast(Of DataGridViewRow)().Single(Function(item) CStr(item.Cells("FileName").Value) = fileName)
+            Check(CStr(row.Cells("Expression").Value) = "Logical statements", "List describes a statement-only project")
+            Dim viewCell = New DataGridViewCellEventArgs(projectGrid.Columns("ViewProject").Index, row.Index)
+            GetType(DataGridView).GetMethod("OnCellContentClick", BindingFlags.NonPublic Or BindingFlags.Instance).Invoke(projectGrid, New Object() {viewCell})
+
+            Dim expression = FindControl(Of TextBox)(home, "txtExpression")
+            Dim output = FindControl(Of TextBox)(home, "tbOutput")
+            Dim grid = FindControl(Of DataGridView)(home, "dgvTruthTable")
+            Check(home.Parent.Controls.GetChildIndex(home) = 0, "View returns to Home")
+            Check(expression.TextLength = 0 AndAlso grid.DataSource Is Nothing, "Opening statements does not create a truth table")
+            Check(output.Text = "If (It is raining), then (It is not the case that (I take an umbrella))", "View restores the saved statements and negation")
+            Check(FindControl(Of RadioButton)(home, "rbBinary").Checked, "View restores output format for statement-only saves")
+            ClickControl(FindControl(Of Button)(home, "btnClrStatementB"))
+            Check(output.TextLength = 0 AndAlso FindControl(Of TextBox)(home, "tbStatementB").TextLength = 0, "Statement clear removes stale output")
+
+            expression.Text = "A+B"
+            ClickControl(FindControl(Of Button)(home, "EnterBtn"))
+            Check(DirectCast(grid.DataSource, DataTable).Rows.Count = 4, "Enter generates a table")
+            ClickControl(FindControl(Of Button)(home, "ClrBtn"))
+            Check(expression.TextLength = 0 AndAlso grid.DataSource Is Nothing, "Clear removes the truth table")
+
+            ClickControl(FindControl(Of Button)(dashboard, "Databtn"))
+            Dim data = FindControl(Of UCdata)(dashboard, "UCdata1")
+            Check(DirectCast(data.Parent, Panel).AutoScroll AndAlso data.Parent.Parent.Controls.GetChildIndex(data.Parent) = 0, "Data opens in a scrolling page")
+            For Each symbol In {"NegationSymbol", "ConjunctionSymbol", "DisjunctionSymbol", "ImplicationSymbol", "BiconditionalSymbol"}
+                Check(Not FindControl(Of Label)(data, symbol).TabStop, "Data symbol is a reference label: " & symbol)
+            Next
+
+            ClickControl(FindControl(Of Button)(dashboard, "FeedbackButton"))
+            Dim feedback = FindControl(Of UCfeedback)(dashboard, "UCfeedback1")
+            Check(DirectCast(feedback.Parent, Panel).AutoScroll AndAlso feedback.Parent.Parent.Controls.GetChildIndex(feedback.Parent) = 0, "Feedback opens in a scrolling page")
+            Dim rating = GetType(UCfeedback).GetField("rating", BindingFlags.NonPublic Or BindingFlags.Instance)
+            ClickControl(FindControl(Of Label)(feedback, "StarLabel4"))
+            Check(CInt(rating.GetValue(feedback)) = 4, "Feedback number selects rating")
+            ClickControl(FindControl(Of PictureBox)(feedback, "pb_wstar2"))
+            Check(CInt(rating.GetValue(feedback)) = 2, "Feedback star selects rating")
+        End Using
+
+        store.DeleteProject(fileName)
+    End Sub
+
+    Private Function FindControl(Of T As Control)(root As Control, name As String) As T
+        Return DirectCast(root.Controls.Find(name, True).Single(), T)
+    End Function
+
+    Private Sub ClickControl(value As Control)
+        GetType(Control).GetMethod("OnClick", BindingFlags.NonPublic Or BindingFlags.Instance).Invoke(value, New Object() {EventArgs.Empty})
+    End Sub
+
+    Private Function FitsInWindow(value As Control, window As Control) As Boolean
+        Dim bounds = value.Bounds
+        Dim parent = value.Parent
+        While parent IsNot Nothing
+            If Not parent.ClientRectangle.Contains(bounds) Then Return False
+            If parent Is window Then Return True
+            bounds.Offset(parent.Location)
+            parent = parent.Parent
+        End While
+        Return False
+    End Function
 End Module

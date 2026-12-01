@@ -7,6 +7,7 @@
 
     Public Sub New()
         InitializeComponent()
+        ConfigureWorkspace()
         dgvTruthTable.VirtualMode = False
         dgvTruthTable.ReadOnly = True
         dgvTruthTable.AllowUserToAddRows = False
@@ -14,6 +15,37 @@
         txtExpression.MaxLength = BoolExpr.MaxExpressionLength
         rbTF.Checked = True
         UpdateOutputFormat()
+    End Sub
+
+    Private Sub ConfigureWorkspace()
+        SuspendLayout()
+        Dim workspace As New Panel With {
+            .Name = "HomeWorkspace", .BackColor = BackColor,
+            .Size = New Size(ClientSize.Width, Math.Max(resultTB.Bottom, GroupBox2.Bottom) - Panel1.Height + 12)}
+        Dim fields = Controls.Cast(Of Control)().Where(Function(field) field IsNot Panel1 AndAlso field IsNot Panel4 AndAlso
+                                                                       field IsNot btn_save AndAlso field IsNot btn_clearall).ToArray()
+        workspace.SuspendLayout()
+        For Each field In fields
+            Dim position = field.Location
+            workspace.Controls.Add(field)
+            field.Location = New Point(position.X, position.Y - Panel1.Height)
+        Next
+        workspace.ResumeLayout()
+
+        Dim viewport As New Panel With {.Name = "HomeViewport", .Dock = DockStyle.Fill, .AutoScroll = True, .BackColor = BackColor}
+        viewport.Controls.Add(workspace)
+        Panel4.Height = Math.Max(btn_save.Height, btn_clearall.Height) + 12
+        Dim actions As New FlowLayoutPanel With {
+            .Name = "ProjectActions", .Dock = DockStyle.Fill, .FlowDirection = FlowDirection.RightToLeft,
+            .WrapContents = False, .Padding = New Padding(6, 3, 6, 3)}
+        btn_save.Anchor = AnchorStyles.Top
+        btn_clearall.Anchor = AnchorStyles.Top
+        actions.Controls.AddRange({btn_save, btn_clearall})
+        Panel4.Controls.Add(actions)
+
+        Controls.Add(viewport)
+        Controls.SetChildIndex(viewport, 0)
+        ResumeLayout()
     End Sub
 
     Private Function OutputFormat() As String
@@ -51,7 +83,13 @@
     End Sub
 
     Private Sub ClearExpression(sender As Object, e As EventArgs) Handles ClrBtn.Click
+        ClearTruthTable()
         txtExpression.Clear()
+    End Sub
+
+    Private Sub ClearTruthTable()
+        dgvTruthTable.DataSource = Nothing
+        displayedExpression = Nothing
     End Sub
 
     Private Sub AppendSymbol(sender As Object, e As EventArgs) Handles btnVariableA.Click, btnVariableB.Click, btnVariableC.Click, btnVariableD.Click, btnNot.Click, btnAnd.Click, btnOr.Click, btnImplication.Click, btnBiconditional.Click, OpenParen.Click, CloseParen.Click
@@ -70,19 +108,19 @@
 
     Private Sub SaveProject(sender As Object, e As EventArgs) Handles btn_save.Click
         Try
-            Dim parsed As New BoolExpr(txtExpression.Text)
-            If OutputFormat() = "" Then Throw New ArgumentException("Choose an output format first.")
-            Dim name = Global.Microsoft.VisualBasic.Interaction.InputBox("Enter a name for your project:", "Save Project", If(projectName, "My Project"))
-            If String.IsNullOrWhiteSpace(name) Then Return
             Dim project As New ProjectData With {
-                .Name = name.Trim(), .Expression = txtExpression.Text, .OutputFormat = OutputFormat(),
+                .Expression = txtExpression.Text, .OutputFormat = OutputFormat(),
                 .StatementA = tbStatementA.Text, .StatementB = tbStatementB.Text,
                 .NegateA = cbNegateStatementA.Checked, .NegateB = cbNegateStatementB.Checked,
                 .StatementOperator = StatementOperator()}
+            project.ValidateContent()
+            Dim name = Global.Microsoft.VisualBasic.Interaction.InputBox("Enter a name for your project:", "Save Project", If(projectName, "My Project"))
+            If String.IsNullOrWhiteSpace(name) Then Return
+            project.Name = name.Trim()
             projectFileName = store.SaveProject(project, projectFileName)
             projectName = project.Name
             RaiseEvent ProjectSaved(Me, EventArgs.Empty)
-            MessageBox.Show("Your project has been saved. Open it from My Projects.", "Project Saved", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Your project was saved on this PC. Open it from My Projects.", "Project Saved", MessageBoxButtons.OK, MessageBoxIcon.Information)
         Catch ex As Exception
             MessageBox.Show("Could not save your project: " & ex.Message, "Save failed", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
@@ -90,8 +128,8 @@
 
     Public Sub OpenProject(fileName As String)
         Dim project = store.LoadProject(fileName)
-        Dim table = TruthTableBuilder.Build(project.Expression, project.OutputFormat)
-        dgvTruthTable.DataSource = Nothing
+        Dim table = If(project.HasExpression, TruthTableBuilder.Build(project.Expression, project.OutputFormat), Nothing)
+        ClearTruthTable()
         txtExpression.Text = project.Expression
         rbBinary.Checked = project.OutputFormat = "Binary"
         rbTF.Checked = project.OutputFormat = "TF"
@@ -105,17 +143,18 @@
         rbImplication.Checked = project.StatementOperator = "Implication"
         rbBicon.Checked = project.StatementOperator = "Biconditional"
         tbOutput.Clear()
-        If tbStatementA.Text.Trim() <> "" AndAlso tbStatementB.Text.Trim() <> "" AndAlso StatementOperator() <> "" Then GenerateStatements(Me, EventArgs.Empty)
-        displayedExpression = project.Expression
-        dgvTruthTable.DataSource = table
+        If project.HasCompleteStatements Then GenerateStatements(Me, EventArgs.Empty)
+        If table IsNot Nothing Then
+            displayedExpression = project.Expression
+            dgvTruthTable.DataSource = table
+        End If
         projectFileName = fileName
         projectName = project.Name
     End Sub
 
     Private Sub ClearAll(sender As Object, e As EventArgs) Handles btn_clearall.Click
         If MessageBox.Show("Clear all entered information? Saved projects will remain available.", "Clear All", MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Return
-        dgvTruthTable.DataSource = Nothing
-        displayedExpression = Nothing
+        ClearTruthTable()
         txtExpression.Clear()
         tbStatementA.Clear()
         tbStatementB.Clear()
@@ -152,9 +191,11 @@
 
     Private Sub ClearStatementA(sender As Object, e As EventArgs) Handles btnClrStatementA.Click
         tbStatementA.Clear()
+        tbOutput.Clear()
     End Sub
 
     Private Sub ClearStatementB(sender As Object, e As EventArgs) Handles btnClrStatementB.Click
         tbStatementB.Clear()
+        tbOutput.Clear()
     End Sub
 End Class

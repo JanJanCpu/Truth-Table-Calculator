@@ -12,6 +12,33 @@ Public Class ProjectData
     Public Property NegateA As Boolean
     Public Property NegateB As Boolean
     Public Property StatementOperator As String = "And"
+
+    Friend ReadOnly Property HasExpression As Boolean
+        Get
+            Return Not String.IsNullOrWhiteSpace(Expression)
+        End Get
+    End Property
+
+    Friend ReadOnly Property HasCompleteStatements As Boolean
+        Get
+            If String.IsNullOrWhiteSpace(StatementA) OrElse String.IsNullOrWhiteSpace(StatementB) Then Return False
+            Select Case StatementOperator
+                Case "And", "Or", "Implication", "Biconditional"
+                    Return True
+                Case Else
+                    Return False
+            End Select
+        End Get
+    End Property
+
+    Friend Sub ValidateContent()
+        If HasExpression Then
+            Dim checkedExpression As New BoolExpr(Expression)
+        ElseIf Not HasCompleteStatements Then
+            Throw New ArgumentException("Enter a truth-table expression or enter both statements and choose a logical operator.")
+        End If
+        If OutputFormat <> "Binary" AndAlso OutputFormat <> "TF" AndAlso OutputFormat <> "Both" Then Throw New ArgumentException("Choose an output format.")
+    End Sub
 End Class
 
 Public Class FeedbackData
@@ -37,8 +64,7 @@ Public Class LocalDataStore
 
     Public Function SaveProject(project As ProjectData, Optional fileName As String = Nothing) As String
         If project Is Nothing OrElse String.IsNullOrWhiteSpace(project.Name) Then Throw New ArgumentException("Enter a project name.")
-        Dim checkedExpression As New BoolExpr(project.Expression)
-        If project.OutputFormat <> "Binary" AndAlso project.OutputFormat <> "TF" AndAlso project.OutputFormat <> "Both" Then Throw New ArgumentException("Choose an output format.")
+        project.ValidateContent()
         If fileName Is Nothing Then fileName = Guid.NewGuid().ToString("N") & ".xml"
         WriteXml(ProjectPath(fileName), project)
         Return fileName

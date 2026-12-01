@@ -1,31 +1,66 @@
-﻿Imports System.Windows.Forms.VisualStyles.VisualStyleElement
+﻿Public Class Simulator
+    Private ReadOnly dataPage As Panel
+    Private ReadOnly faqPage As Panel
+    Private ReadOnly feedbackPage As Panel
 
-Public Class Simulator
+    Public Sub New()
+        InitializeComponent()
+        AutoSize = False
+        StartPosition = FormStartPosition.CenterScreen
+        ConfigureSidebar()
+        dataPage = AddScrollablePage(UCdata1)
+        faqPage = AddScrollablePage(UCfaqs1)
+        feedbackPage = AddScrollablePage(UCfeedback1)
+        UserControlHome1.BringToFront()
+    End Sub
+
+    Private Sub ConfigureSidebar()
+        Sidenav.SuspendLayout()
+        Sidenav.AutoSize = False
+        Panel4.AutoSize = False
+        Panel4.Height = FeedbackButton.Height + FAQsButton.Height + 12
+        Panel4.Visible = True
+        Dim top = 0
+        For Each button In {FeedbackButton, FAQsButton}
+            button.AutoSize = False
+            button.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
+            Panel4.Controls.Add(button)
+            button.SetBounds(0, top, Sidenav.ClientSize.Width, button.Height)
+            top += button.Height + 6
+        Next
+        Sidenav.ResumeLayout()
+        MinimumSize = New Size(Sidenav.Width + 360, MyProjectsbtn.Bottom + Panel4.Height + Height - ClientSize.Height)
+    End Sub
+
+    Private Function AddScrollablePage(page As UserControl) As Panel
+        Dim viewport As New Panel With {
+            .Name = page.Name & "Viewport", .Dock = DockStyle.Fill, .AutoScroll = True, .BackColor = page.BackColor}
+        page.Dock = DockStyle.None
+        page.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+        page.Location = Point.Empty
+        viewport.Controls.Add(page)
+        Panel1.Controls.Add(viewport)
+        Return viewport
+    End Function
+
+    Protected Overrides Sub OnLoad(e As EventArgs)
+        MyBase.OnLoad(e)
+        Dim area = Screen.FromControl(Me).WorkingArea
+        Size = New Size(Math.Min(Width, area.Width), Math.Min(Height, area.Height))
+        Location = New Point(Math.Max(area.Left, Math.Min(Left, area.Right - Width)),
+                             Math.Max(area.Top, Math.Min(Top, area.Bottom - Height)))
+    End Sub
+
     Private Sub Homebtn_Click(sender As Object, e As EventArgs) Handles Homebtn.Click
         UserControlHome1.BringToFront()
     End Sub
-    Private Sub FAQsButton_Click_1(sender As Object, e As EventArgs) Handles FAQsButton.Click
-        UCfaqs1.BringToFront()
+
+    Private Sub FAQsButton_Click(sender As Object, e As EventArgs) Handles FAQsButton.Click
+        faqPage.BringToFront()
     End Sub
 
     Private Sub Databtn_Click(sender As Object, e As EventArgs) Handles Databtn.Click
-        UCdata1.BringToFront()
-    End Sub
-
-    Private Sub Panel3_Paint(sender As Object, e As PaintEventArgs)
-
-    End Sub
-
-    Private Sub Panel4_Paint(sender As Object, e As PaintEventArgs) Handles Panel4.Paint
-
-    End Sub
-
-    Private Sub Panel1_Paint(sender As Object, e As PaintEventArgs) Handles Sidenav.Paint
-
-    End Sub
-
-    Private Sub Panel1_Paint_1(sender As Object, e As PaintEventArgs) Handles Panel1.Paint
-
+        dataPage.BringToFront()
     End Sub
 
     Private Sub MyProjectsbtn_Click(sender As Object, e As EventArgs) Handles MyProjectsbtn.Click
@@ -42,35 +77,7 @@ Public Class Simulator
         UCmyproject1.RefreshProjects()
     End Sub
 
-    Private Sub FeedBackButton_Click(sender As Object, e As EventArgs)
-        UCfeedback1.BringToFront()
+    Private Sub FeedbackButton_Click(sender As Object, e As EventArgs) Handles FeedbackButton.Click
+        feedbackPage.BringToFront()
     End Sub
-
-    Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-
-    End Sub
-
-    Private Sub UcHome1_Load(sender As Object, e As EventArgs)
-
-    End Sub
-
-    Private Sub UserControlHome1_Load(sender As Object, e As EventArgs) Handles UserControlHome1.Load
-    End Sub
-
-    Private Sub PictureBox1_Click(sender As Object, e As EventArgs)
-
-    End Sub
-
-    Private Sub Panel2_Paint(sender As Object, e As PaintEventArgs) Handles Panel2.Paint
-
-    End Sub
-
-    Private Sub DataGridView1_CellContentClick(sender As Object, e As DataGridViewCellEventArgs)
-
-    End Sub
-
-    Private Sub FeedbackButton_Click_1(sender As Object, e As EventArgs) Handles FeedbackButton.Click
-        UCfeedback1.BringToFront()
-    End Sub
-
 End Class

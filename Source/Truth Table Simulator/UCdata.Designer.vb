@@ -31,15 +31,15 @@ Partial Class UCdata
         Me.Panel1 = New System.Windows.Forms.Panel()
         Me.Label2 = New System.Windows.Forms.Label()
         Me.Label3 = New System.Windows.Forms.Label()
-        Me.Button1 = New System.Windows.Forms.Button()
-        Me.Button2 = New System.Windows.Forms.Button()
-        Me.Button3 = New System.Windows.Forms.Button()
-        Me.Button4 = New System.Windows.Forms.Button()
+        Me.ConjunctionSymbol = New System.Windows.Forms.Label()
+        Me.DisjunctionSymbol = New System.Windows.Forms.Label()
+        Me.ImplicationSymbol = New System.Windows.Forms.Label()
+        Me.BiconditionalSymbol = New System.Windows.Forms.Label()
         Me.Label4 = New System.Windows.Forms.Label()
         Me.Label5 = New System.Windows.Forms.Label()
         Me.Label6 = New System.Windows.Forms.Label()
         Me.Label7 = New System.Windows.Forms.Label()
-        Me.NotBtn = New System.Windows.Forms.Button()
+        Me.NegationSymbol = New System.Windows.Forms.Label()
         Me.Label8 = New System.Windows.Forms.Label()
         CType(Me.DataGridView1, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
@@ -121,57 +121,54 @@ Partial Class UCdata
         Me.Label3.TabIndex = 12
         Me.Label3.Text = resources.GetString("Label3.Text")
         '
-        'Button1
+        'ConjunctionSymbol
         '
-        Me.Button1.Anchor = System.Windows.Forms.AnchorStyles.Top
-        Me.Button1.BackColor = System.Drawing.Color.LightSteelBlue
-        Me.Button1.Font = New System.Drawing.Font("Microsoft Sans Serif", 48.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.Button1.ForeColor = System.Drawing.Color.Black
-        Me.Button1.Location = New System.Drawing.Point(275, 561)
-        Me.Button1.Name = "Button1"
-        Me.Button1.Size = New System.Drawing.Size(105, 96)
-        Me.Button1.TabIndex = 13
-        Me.Button1.Text = "∧"
-        Me.Button1.TextAlign = System.Drawing.ContentAlignment.TopCenter
-        Me.Button1.UseVisualStyleBackColor = False
+        Me.ConjunctionSymbol.Anchor = System.Windows.Forms.AnchorStyles.Top
+        Me.ConjunctionSymbol.BackColor = System.Drawing.Color.LightSteelBlue
+        Me.ConjunctionSymbol.Font = New System.Drawing.Font("Microsoft Sans Serif", 48.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.ConjunctionSymbol.ForeColor = System.Drawing.Color.Black
+        Me.ConjunctionSymbol.Location = New System.Drawing.Point(275, 561)
+        Me.ConjunctionSymbol.Name = "ConjunctionSymbol"
+        Me.ConjunctionSymbol.Size = New System.Drawing.Size(105, 96)
+        Me.ConjunctionSymbol.TabIndex = 13
+        Me.ConjunctionSymbol.Text = "∧"
+        Me.ConjunctionSymbol.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
         '
-        'Button2
+        'DisjunctionSymbol
         '
-        Me.Button2.Anchor = System.Windows.Forms.AnchorStyles.Top
-        Me.Button2.BackColor = System.Drawing.Color.LightSteelBlue
-        Me.Button2.Font = New System.Drawing.Font("Microsoft Sans Serif", 48.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.Button2.Location = New System.Drawing.Point(462, 561)
-        Me.Button2.Name = "Button2"
-        Me.Button2.Size = New System.Drawing.Size(105, 96)
-        Me.Button2.TabIndex = 14
-        Me.Button2.Text = "∨"
-        Me.Button2.TextAlign = System.Drawing.ContentAlignment.TopCenter
-        Me.Button2.UseVisualStyleBackColor = False
+        Me.DisjunctionSymbol.Anchor = System.Windows.Forms.AnchorStyles.Top
+        Me.DisjunctionSymbol.BackColor = System.Drawing.Color.LightSteelBlue
+        Me.DisjunctionSymbol.Font = New System.Drawing.Font("Microsoft Sans Serif", 48.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.DisjunctionSymbol.Location = New System.Drawing.Point(462, 561)
+        Me.DisjunctionSymbol.Name = "DisjunctionSymbol"
+        Me.DisjunctionSymbol.Size = New System.Drawing.Size(105, 96)
+        Me.DisjunctionSymbol.TabIndex = 14
+        Me.DisjunctionSymbol.Text = "∨"
+        Me.DisjunctionSymbol.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
         '
-        'Button3
+        'ImplicationSymbol
         '
-        Me.Button3.Anchor = System.Windows.Forms.AnchorStyles.Top
-        Me.Button3.BackColor = System.Drawing.Color.LightSteelBlue
-        Me.Button3.Font = New System.Drawing.Font("Microsoft Sans Serif", 48.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.Button3.Location = New System.Drawing.Point(646, 561)
-        Me.Button3.Name = "Button3"
-        Me.Button3.Size = New System.Drawing.Size(105, 96)
-        Me.Button3.TabIndex = 15
-        Me.Button3.Text = "→"
-        Me.Button3.UseVisualStyleBackColor = False
+        Me.ImplicationSymbol.Anchor = System.Windows.Forms.AnchorStyles.Top
+        Me.ImplicationSymbol.BackColor = System.Drawing.Color.LightSteelBlue
+        Me.ImplicationSymbol.Font = New System.Drawing.Font("Microsoft Sans Serif", 48.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.ImplicationSymbol.Location = New System.Drawing.Point(646, 561)
+        Me.ImplicationSymbol.Name = "ImplicationSymbol"
+        Me.ImplicationSymbol.Size = New System.Drawing.Size(105, 96)
+        Me.ImplicationSymbol.TabIndex = 15
+        Me.ImplicationSymbol.Text = "→"
+        Me.ImplicationSymbol.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
         '
-        'Button4
+        'BiconditionalSymbol
         '
-        Me.Button4.Anchor = System.Windows.Forms.AnchorStyles.Top
-        Me.Button4.BackColor = System.Drawing.Color.LightSteelBlue
-        Me.Button4.Font = New System.Drawing.Font("Microsoft Sans Serif", 48.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.Button4.Location = New System.Drawing.Point(836, 561)
-        Me.Button4.Name = "Button4"
-        Me.Button4.Size = New System.Drawing.Size(105, 96)
-        Me.Button4.TabIndex = 16
-        Me.Button4.Text = "↔"
-        Me.Button4.TextAlign = System.Drawing.ContentAlignment.MiddleRight
-        Me.Button4.UseVisualStyleBackColor = False
+        Me.BiconditionalSymbol.Anchor = System.Windows.Forms.AnchorStyles.Top
+        Me.BiconditionalSymbol.BackColor = System.Drawing.Color.LightSteelBlue
+        Me.BiconditionalSymbol.Font = New System.Drawing.Font("Microsoft Sans Serif", 48.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.BiconditionalSymbol.Location = New System.Drawing.Point(836, 561)
+        Me.BiconditionalSymbol.Name = "BiconditionalSymbol"
+        Me.BiconditionalSymbol.Size = New System.Drawing.Size(105, 96)
+        Me.BiconditionalSymbol.TabIndex = 16
+        Me.BiconditionalSymbol.Text = "↔"
+        Me.BiconditionalSymbol.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
         '
         'Label4
         '
@@ -222,18 +219,17 @@ Partial Class UCdata
         Me.Label7.TabIndex = 20
         Me.Label7.Text = "Bi-Conditional"
         '
-        'NotBtn
+        'NegationSymbol
         '
-        Me.NotBtn.Anchor = System.Windows.Forms.AnchorStyles.Top
-        Me.NotBtn.BackColor = System.Drawing.Color.LightSteelBlue
-        Me.NotBtn.Font = New System.Drawing.Font("Microsoft Sans Serif", 27.75!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.NotBtn.Location = New System.Drawing.Point(100, 561)
-        Me.NotBtn.Name = "NotBtn"
-        Me.NotBtn.Size = New System.Drawing.Size(103, 96)
-        Me.NotBtn.TabIndex = 29
-        Me.NotBtn.Text = "~"
-        Me.NotBtn.TextAlign = System.Drawing.ContentAlignment.BottomCenter
-        Me.NotBtn.UseVisualStyleBackColor = False
+        Me.NegationSymbol.Anchor = System.Windows.Forms.AnchorStyles.Top
+        Me.NegationSymbol.BackColor = System.Drawing.Color.LightSteelBlue
+        Me.NegationSymbol.Font = New System.Drawing.Font("Microsoft Sans Serif", 27.75!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.NegationSymbol.Location = New System.Drawing.Point(100, 561)
+        Me.NegationSymbol.Name = "NegationSymbol"
+        Me.NegationSymbol.Size = New System.Drawing.Size(103, 96)
+        Me.NegationSymbol.TabIndex = 29
+        Me.NegationSymbol.Text = "~"
+        Me.NegationSymbol.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
         '
         'Label8
         '
@@ -253,15 +249,15 @@ Partial Class UCdata
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(224, Byte), Integer), CType(CType(224, Byte), Integer), CType(CType(224, Byte), Integer))
         Me.Controls.Add(Me.Label8)
-        Me.Controls.Add(Me.NotBtn)
+        Me.Controls.Add(Me.NegationSymbol)
         Me.Controls.Add(Me.Label7)
         Me.Controls.Add(Me.Label6)
         Me.Controls.Add(Me.Label5)
         Me.Controls.Add(Me.Label4)
-        Me.Controls.Add(Me.Button4)
-        Me.Controls.Add(Me.Button3)
-        Me.Controls.Add(Me.Button2)
-        Me.Controls.Add(Me.Button1)
+        Me.Controls.Add(Me.BiconditionalSymbol)
+        Me.Controls.Add(Me.ImplicationSymbol)
+        Me.Controls.Add(Me.DisjunctionSymbol)
+        Me.Controls.Add(Me.ConjunctionSymbol)
         Me.Controls.Add(Me.Label3)
         Me.Controls.Add(Me.Label2)
         Me.Controls.Add(Me.DataGridView1)
@@ -286,14 +282,14 @@ Partial Class UCdata
     Friend WithEvents Panel1 As Panel
     Friend WithEvents Label2 As Label
     Friend WithEvents Label3 As Label
-    Friend WithEvents Button1 As Button
-    Friend WithEvents Button2 As Button
-    Friend WithEvents Button3 As Button
-    Friend WithEvents Button4 As Button
+    Friend WithEvents ConjunctionSymbol As Label
+    Friend WithEvents DisjunctionSymbol As Label
+    Friend WithEvents ImplicationSymbol As Label
+    Friend WithEvents BiconditionalSymbol As Label
     Friend WithEvents Label4 As Label
     Friend WithEvents Label5 As Label
     Friend WithEvents Label6 As Label
     Friend WithEvents Label7 As Label
-    Friend WithEvents NotBtn As Button
+    Friend WithEvents NegationSymbol As Label
     Friend WithEvents Label8 As Label
 End Class
