@@ -7,6 +7,7 @@
         InitializeComponent()
         AutoSize = False
         StartPosition = FormStartPosition.CenterScreen
+        Text = "Truth Table Simulator " & GetType(Simulator).Assembly.GetName().Version.ToString(2)
         ConfigureSidebar()
         dataPage = AddScrollablePage(UCdata1)
         faqPage = AddScrollablePage(UCfaqs1)
@@ -29,7 +30,8 @@
             top += button.Height + 6
         Next
         Sidenav.ResumeLayout()
-        MinimumSize = New Size(Sidenav.Width + 360, MyProjectsbtn.Bottom + Panel4.Height + Height - ClientSize.Height)
+        MinimumSize = New Size(Sidenav.Width + UserControlHome1.MinimumHeaderWidth + Width - ClientSize.Width,
+                               MyProjectsbtn.Bottom + Panel4.Height + Height - ClientSize.Height)
     End Sub
 
     Private Function AddScrollablePage(page As UserControl) As Panel

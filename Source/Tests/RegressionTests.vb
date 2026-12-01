@@ -157,16 +157,24 @@ Module RegressionTests
             .StatementOperator = "Implication", .NegateB = True, .OutputFormat = "Binary"})
 
         Using dashboard As New Simulator()
+            Check(dashboard.Text = "Truth Table Simulator 1.1", "Window title identifies the updated executable")
+            Dim home = FindControl(Of UCHome)(dashboard, "UserControlHome1")
+            Dim header = FindControl(Of Label)(home, "Label1").Parent
+            For Each clientSize In {New Drawing.Size(1353, 690), New Drawing.Size(900, 550)}
+                dashboard.ClientSize = clientSize
+                dashboard.PerformLayout()
+                For Each buttonName In {"btn_save", "btn_clearall"}
+                    Dim action = FindControl(Of Button)(home, buttonName)
+                    Check(action.Parent.Parent Is header AndAlso FitsInWindow(action, dashboard), buttonName & " stays in the visible Home header at " & clientSize.ToString())
+                Next
+            Next
             dashboard.ClientSize = New Drawing.Size(900, 550)
             dashboard.PerformLayout()
-            Dim home = FindControl(Of UCHome)(dashboard, "UserControlHome1")
             Dim projects = FindControl(Of UCmyproject)(dashboard, "UCmyproject1")
             GetType(UCHome).GetField("store", BindingFlags.NonPublic Or BindingFlags.Instance).SetValue(home, store)
             GetType(UCmyproject).GetField("store", BindingFlags.NonPublic Or BindingFlags.Instance).SetValue(projects, store)
             Dim viewport = FindControl(Of Panel)(home, "HomeViewport")
             Check(viewport.AutoScroll AndAlso viewport.DisplayRectangle.Height > viewport.ClientSize.Height, "Home scrolls in a small window")
-            Check(FitsInWindow(FindControl(Of Button)(home, "btn_save"), dashboard), "Save remains visible in a small window")
-            Check(FitsInWindow(FindControl(Of Button)(home, "btn_clearall"), dashboard), "Clear All remains visible in a small window")
             Check(FitsInWindow(FindControl(Of Button)(dashboard, "FeedbackButton"), dashboard), "Feedback navigation remains visible in a small window")
 
             ClickControl(FindControl(Of Button)(dashboard, "MyProjectsbtn"))

@@ -1,5 +1,6 @@
 ﻿Public Class UCHome
     Private ReadOnly store As New LocalDataStore()
+    Private ReadOnly projectActions As New FlowLayoutPanel()
     Private projectFileName As String
     Private projectName As String
     Private displayedExpression As String
@@ -16,6 +17,12 @@
         rbTF.Checked = True
         UpdateOutputFormat()
     End Sub
+
+    Friend ReadOnly Property MinimumHeaderWidth As Integer
+        Get
+            Return Label1.Right + projectActions.Width + Label1.Margin.Right
+        End Get
+    End Property
 
     Private Sub ConfigureWorkspace()
         SuspendLayout()
@@ -34,14 +41,17 @@
 
         Dim viewport As New Panel With {.Name = "HomeViewport", .Dock = DockStyle.Fill, .AutoScroll = True, .BackColor = BackColor}
         viewport.Controls.Add(workspace)
-        Panel4.Height = Math.Max(btn_save.Height, btn_clearall.Height) + 12
-        Dim actions As New FlowLayoutPanel With {
-            .Name = "ProjectActions", .Dock = DockStyle.Fill, .FlowDirection = FlowDirection.RightToLeft,
-            .WrapContents = False, .Padding = New Padding(6, 3, 6, 3)}
+        projectActions.Name = "ProjectActions"
+        projectActions.Dock = DockStyle.Right
+        projectActions.FlowDirection = FlowDirection.RightToLeft
+        projectActions.WrapContents = False
+        Dim buttonHeight = Math.Max(btn_save.Height + btn_save.Margin.Vertical, btn_clearall.Height + btn_clearall.Margin.Vertical)
+        projectActions.Padding = New Padding(0, Math.Max(0, (Panel1.Height - buttonHeight) \ 2), 18, 0)
+        projectActions.Width = btn_save.Width + btn_save.Margin.Horizontal + btn_clearall.Width + btn_clearall.Margin.Horizontal + projectActions.Padding.Horizontal
         btn_save.Anchor = AnchorStyles.Top
         btn_clearall.Anchor = AnchorStyles.Top
-        actions.Controls.AddRange({btn_save, btn_clearall})
-        Panel4.Controls.Add(actions)
+        projectActions.Controls.AddRange({btn_save, btn_clearall})
+        Panel1.Controls.Add(projectActions)
 
         Controls.Add(viewport)
         Controls.SetChildIndex(viewport, 0)

@@ -21,7 +21,7 @@ Implication groups from the right: `A→B→C` means `A→(B→C)`. Parentheses 
 
 ## Saved data
 
-Save prompts for a project name. You can save a truth-table expression, two statements with a chosen logical operator, or both. Projects are saved on this PC under the current Windows user. Use My Projects to reopen or delete them. Saving an opened project updates that entry. Clear All starts a new project without deleting saved files.
+**Save** and **Clear All** appear in the Home header. Save prompts for a project name. You can save a truth-table expression, two statements with a chosen logical operator, or both. Projects are saved on this PC under the current Windows user. Use My Projects to reopen or delete them. Saving an opened project updates that entry. Clear All starts a new project without deleting saved files.
 
 Projects are XML files in `%LOCALAPPDATA%\TruthTableSimulator\Projects`. Feedback is saved in `%LOCALAPPDATA%\TruthTableSimulator\Feedback`; it is kept on this computer and is not sent to the developers. A rating is required. Failed writes leave the form contents intact.
 
