@@ -1,14 +1,19 @@
 ﻿Public Class UCHome
     Private ReadOnly store As New LocalDataStore()
     Private ReadOnly projectActions As New FlowLayoutPanel()
+    Private ReadOnly viewExpressionButton As New Button()
     Private projectFileName As String
     Private projectName As String
     Private displayedExpression As String
+    Private wrappedExpression As String
+    Private wrappedExpressionWidth As Integer
+    Private wrappedExpressionFont As Font
     Public Event ProjectSaved As EventHandler
 
     Public Sub New()
         InitializeComponent()
         ConfigureWorkspace()
+        ConfigureResults()
         dgvTruthTable.VirtualMode = False
         dgvTruthTable.ReadOnly = True
         dgvTruthTable.AllowUserToAddRows = False
@@ -17,6 +22,107 @@
         rbTF.Checked = True
         UpdateOutputFormat()
     End Sub
+
+    Private Sub ConfigureResults()
+        dgvTruthTable.Font = New Font(Font.FontFamily, 12.0F)
+        dgvTruthTable.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCells
+        dgvTruthTable.ScrollBars = ScrollBars.Both
+
+        viewExpressionButton.Name = "ViewExpressionButton"
+        viewExpressionButton.Text = "View full expression"
+        viewExpressionButton.Font = New Font(Font.FontFamily, 10.0F)
+        viewExpressionButton.AutoSize = True
+        viewExpressionButton.Enabled = False
+        AddHandler viewExpressionButton.Click, AddressOf ViewExpression
+        Dim actions As New FlowLayoutPanel With {
+            .Dock = DockStyle.Top, .Height = viewExpressionButton.PreferredSize.Height + viewExpressionButton.Margin.Vertical,
+            .FlowDirection = FlowDirection.RightToLeft, .WrapContents = False}
+        actions.Controls.Add(viewExpressionButton)
+        resultTB.Controls.Add(actions)
+    End Sub
+
+    Private Sub ConfigureResultColumn(sender As Object, e As DataGridViewColumnEventArgs) Handles dgvTruthTable.ColumnAdded
+        Dim column = e.Column
+        If column.DataPropertyName = "Expression" Then
+            column.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+            column.MinimumWidth = dgvTruthTable.Font.Height * 10
+            column.DefaultCellStyle.WrapMode = DataGridViewTriState.True
+        Else
+            column.AutoSizeMode = DataGridViewAutoSizeColumnMode.None
+            column.Width = dgvTruthTable.Font.Height * If(column.DataPropertyName = "Result", 5, 4)
+        End If
+    End Sub
+
+    Private Sub FormatResultCell(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvTruthTable.CellFormatting
+        If dgvTruthTable.Columns(e.ColumnIndex).DataPropertyName <> "Expression" OrElse Not TypeOf e.Value Is String Then Return
+        Dim width = Math.Max(1, dgvTruthTable.Columns(e.ColumnIndex).Width - e.CellStyle.Padding.Horizontal - 12)
+        Dim font = e.CellStyle.Font
+        If wrappedExpression Is Nothing OrElse width <> wrappedExpressionWidth OrElse font IsNot wrappedExpressionFont Then
+            wrappedExpression = WrapExpression(DirectCast(e.Value, String), font, width)
+            wrappedExpressionWidth = width
+            wrappedExpressionFont = font
+        End If
+        e.Value = wrappedExpression
+        e.FormattingApplied = True
+    End Sub
+
+    Private Shared Function WrapExpression(expression As String, font As Font, width As Integer) As String
+        Const flags As TextFormatFlags = TextFormatFlags.NoPadding Or TextFormatFlags.NoPrefix Or TextFormatFlags.SingleLine
+        Dim lines As New List(Of String)()
+        For Each line In expression.Replace(vbCrLf, vbLf).Replace(vbCr, vbLf).Split(ChrW(10))
+            If line.Length = 0 Then lines.Add(String.Empty)
+            Dim start = 0
+            While start < line.Length
+                ' Split at the last character that fits, including expressions without spaces.
+                Dim low = 1
+                Dim high = line.Length - start
+                Dim count = 1
+                While low <= high
+                    Dim middle = low + (high - low) \ 2
+                    Dim textWidth = TextRenderer.MeasureText(line.Substring(start, middle), font, Size.Empty, flags).Width
+                    If textWidth <= width Then
+                        count = middle
+                        low = middle + 1
+                    Else
+                        high = middle - 1
+                    End If
+                End While
+                lines.Add(line.Substring(start, count))
+                start += count
+            End While
+        Next
+        Return String.Join(vbCrLf, lines)
+    End Function
+
+    Private Sub ViewExpression(sender As Object, e As EventArgs)
+        If String.IsNullOrEmpty(displayedExpression) Then Return
+        Using viewer = CreateExpressionViewer()
+            viewer.ShowDialog(FindForm())
+        End Using
+    End Sub
+
+    Private Function CreateExpressionViewer() As Form
+        Dim viewer As New Form With {
+            .Text = "Full expression", .StartPosition = FormStartPosition.CenterParent,
+            .ShowInTaskbar = False, .ClientSize = New Size(600, 280), .MinimumSize = New Size(340, 200),
+            .Padding = New Padding(10)}
+        Dim preview As New TextBox With {
+            .Name = "FullExpressionText", .Dock = DockStyle.Fill, .Multiline = True, .ReadOnly = True,
+            .WordWrap = True, .ScrollBars = ScrollBars.Vertical, .Font = dgvTruthTable.Font, .Text = displayedExpression}
+        Dim closeButton As New Button With {.Text = "Close", .AutoSize = True, .DialogResult = DialogResult.Cancel}
+        Dim copyButton As New Button With {.Text = "Copy expression", .AutoSize = True}
+        AddHandler copyButton.Click, Sub()
+                                         preview.SelectAll()
+                                         preview.Copy()
+                                     End Sub
+        Dim actions As New FlowLayoutPanel With {
+            .Dock = DockStyle.Bottom, .Height = closeButton.PreferredSize.Height + closeButton.Margin.Vertical,
+            .FlowDirection = FlowDirection.RightToLeft, .WrapContents = False}
+        actions.Controls.AddRange({closeButton, copyButton})
+        viewer.Controls.AddRange({preview, actions})
+        viewer.CancelButton = closeButton
+        Return viewer
+    End Function
 
     Friend ReadOnly Property MinimumHeaderWidth As Integer
         Get
@@ -75,8 +181,7 @@
     Public Sub EnterBtn_Click(sender As Object, e As EventArgs) Handles EnterBtn.Click
         Try
             Dim table = TruthTableBuilder.Build(txtExpression.Text, OutputFormat())
-            displayedExpression = txtExpression.Text
-            dgvTruthTable.DataSource = table
+            ShowTruthTable(table, txtExpression.Text)
         Catch ex As ArgumentException
             MessageBox.Show(ex.Message, "Invalid expression", MessageBoxButtons.OK, MessageBoxIcon.Warning)
         Catch ex As FormatException
@@ -97,9 +202,15 @@
         txtExpression.Clear()
     End Sub
 
+    Private Sub ShowTruthTable(table As DataTable, expression As String)
+        displayedExpression = expression
+        wrappedExpression = Nothing
+        dgvTruthTable.DataSource = table
+        viewExpressionButton.Enabled = table IsNot Nothing
+    End Sub
+
     Private Sub ClearTruthTable()
-        dgvTruthTable.DataSource = Nothing
-        displayedExpression = Nothing
+        ShowTruthTable(Nothing, Nothing)
     End Sub
 
     Private Sub AppendSymbol(sender As Object, e As EventArgs) Handles btnVariableA.Click, btnVariableB.Click, btnVariableC.Click, btnVariableD.Click, btnNot.Click, btnAnd.Click, btnOr.Click, btnImplication.Click, btnBiconditional.Click, OpenParen.Click, CloseParen.Click
@@ -155,8 +266,7 @@
         tbOutput.Clear()
         If project.HasCompleteStatements Then GenerateStatements(Me, EventArgs.Empty)
         If table IsNot Nothing Then
-            displayedExpression = project.Expression
-            dgvTruthTable.DataSource = table
+            ShowTruthTable(table, project.Expression)
         End If
         projectFileName = fileName
         projectName = project.Name

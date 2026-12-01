@@ -17,7 +17,7 @@ Operators, from highest to lowest precedence:
 | Implication | `→`, `->`, `=>` |
 | Biconditional | `↔`, `<->`, `<=>` |
 
-Implication groups from the right: `A→B→C` means `A→(B→C)`. Parentheses override precedence. Output supports T/F, binary, or both. Sentence negation uses “It is not the case that (…)” so arbitrary wording retains its logical meaning.
+Implication groups from the right: `A→B→C` means `A→(B→C)`. Parentheses override precedence. Output supports T/F, binary, or both. Long formulas wrap in the Expression column. Select **View full expression** above the results to read or copy the formula in a separate window. Sentence negation uses “It is not the case that (…)” so arbitrary wording retains its logical meaning.
 
 ## Saved data
 

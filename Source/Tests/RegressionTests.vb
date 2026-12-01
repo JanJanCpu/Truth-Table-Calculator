@@ -157,7 +157,7 @@ Module RegressionTests
             .StatementOperator = "Implication", .NegateB = True, .OutputFormat = "Binary"})
 
         Using dashboard As New Simulator()
-            Check(dashboard.Text = "Truth Table Simulator 1.1", "Window title identifies the updated executable")
+            Check(dashboard.Text = "Truth Table Simulator 1.2", "Window title identifies the updated executable")
             Dim home = FindControl(Of UCHome)(dashboard, "UserControlHome1")
             Dim header = FindControl(Of Label)(home, "Label1").Parent
             For Each clientSize In {New Drawing.Size(1353, 690), New Drawing.Size(900, 550)}
@@ -195,10 +195,26 @@ Module RegressionTests
             Check(output.TextLength = 0 AndAlso FindControl(Of TextBox)(home, "tbStatementB").TextLength = 0, "Statement clear removes stale output")
 
             expression.Text = "A+B"
+            grid.BindingContext = New BindingContext()
             ClickControl(FindControl(Of Button)(home, "EnterBtn"))
             Check(DirectCast(grid.DataSource, DataTable).Rows.Count = 4, "Enter generates a table")
+            Dim shortHeight = grid.Rows(0).GetPreferredHeight(0, DataGridViewAutoSizeRowMode.AllCells, True)
+            Dim longExpression = String.Join("<->", Enumerable.Repeat("(A+B)", 20))
+            expression.Text = longExpression
+            ClickControl(FindControl(Of Button)(home, "EnterBtn"))
+            Dim viewExpression = FindControl(Of Button)(home, "ViewExpressionButton")
+            Check(viewExpression.Enabled AndAlso grid.Columns("Expression").DefaultCellStyle.WrapMode = DataGridViewTriState.True, "Expression is wrapped and has a full viewer")
+            Dim wrapped = CStr(grid.Rows(0).Cells("Expression").FormattedValue)
+            Check(wrapped.Contains(Environment.NewLine) AndAlso wrapped.Replace(Environment.NewLine, "") = longExpression, "Wrapping displays every character of an expression without spaces")
+            Check(grid.Rows(0).GetPreferredHeight(0, DataGridViewAutoSizeRowMode.AllCells, True) > shortHeight, "A long expression without spaces expands the result row")
+            expression.Text = "A"
+            Dim createViewer = GetType(UCHome).GetMethod("CreateExpressionViewer", BindingFlags.NonPublic Or BindingFlags.Instance)
+            Using viewer = DirectCast(createViewer.Invoke(home, Nothing), Form)
+                Dim preview = FindControl(Of TextBox)(viewer, "FullExpressionText")
+                Check(preview.Text = longExpression AndAlso preview.ReadOnly AndAlso preview.WordWrap AndAlso preview.ScrollBars = ScrollBars.Vertical, "Viewer preserves the full calculated expression for reading and copying")
+            End Using
             ClickControl(FindControl(Of Button)(home, "ClrBtn"))
-            Check(expression.TextLength = 0 AndAlso grid.DataSource Is Nothing, "Clear removes the truth table")
+            Check(expression.TextLength = 0 AndAlso grid.DataSource Is Nothing AndAlso Not viewExpression.Enabled, "Clear removes the truth table and disables its viewer")
 
             ClickControl(FindControl(Of Button)(dashboard, "Databtn"))
             Dim data = FindControl(Of UCdata)(dashboard, "UCdata1")
